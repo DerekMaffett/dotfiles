@@ -127,6 +127,16 @@ in
 
   programs.home-manager.enable = true;
 
+  # Ghostty's terminfo entry (xterm-ghostty). The snap doesn't ship one, so
+  # without it Ghostty has to pretend to be xterm-256color. ncurses looks in
+  # ~/.terminfo before the system directories, so tmux, nvim and the
+  # system's own programs all find it there.
+  home.file.".terminfo".source = "${pkgs.ghostty.terminfo}/share/terminfo";
+
+  # Makes the fonts in home.packages (~/.nix-profile/share/fonts) visible to
+  # fontconfig, which is how Ghostty and every other program finds them.
+  fonts.fontconfig.enable = true;
+
   # GNOME settings, applied on every switch. Changing these in GNOME
   # Settings only lasts until the next switch.
   dconf.settings = {
@@ -155,6 +165,11 @@ in
   '';
 
   home.packages = with pkgs; [
+    # Fonts configs/ghostty.conf names, so they don't depend on what the OS
+    # ships.
+    jetbrains-mono # main terminal font
+    dejavu_fonts   # DejaVu Sans Mono, for the prompt's ✔ ✘ ✚ symbols
+
     git
     curl
 

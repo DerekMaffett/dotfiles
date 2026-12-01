@@ -18,8 +18,6 @@ alias tk='tmux kill-session'
 
 alias p=projects
 
-export TERM="xterm-256color"
-
 if [ -e $HOME/.nix-profile/etc/profile.d/nix.sh ]; then . $HOME/.nix-profile/etc/profile.d/nix.sh; fi 
 
 GIT_PROMPT_THEME="Single_line_Ubuntu"
@@ -110,9 +108,17 @@ complete -o default -F _wt_complete vimw
 # and \r\e[K wipes it; mid-line it wraps, leaving "text%" visible and the
 # cursor on a new line. Runs first in PROMPT_COMMAND and keeps $? intact so
 # the ✔/✘ indicator still sees the command's exit status.
+#
+# Skipped for the shell's first prompt: no command has printed anything yet,
+# and tmuxinator resizes its panes while their shells start, so the pane can
+# shrink between reading the width and printing the padding, which then
+# wraps and leaves a stray "%" above the first prompt.
 __prompt_fresh_line() {
     local status=$?
-    printf '\e[2m%%\e[0m%*s\r\e[K' "$(( ${COLUMNS:-80} - 1 ))" ''
+    if [[ -n $__prompt_fresh_line_started ]]; then
+        printf '\e[2m%%\e[0m%*s\r\e[K' "$(( ${COLUMNS:-80} - 1 ))" ''
+    fi
+    __prompt_fresh_line_started=1
     return $status
 }
 if [[ $- == *i* ]]; then
